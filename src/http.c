@@ -68,6 +68,7 @@ int http_response_create(struct HttpResponse* response, struct HttpRequest* requ
     response->fd = request->fd;
     response->content = NULL;
     response->content_length = 0;
+
     if (request->method == METHOD_UNSUPPORTED) {
         response->code = CODE_405;
         return 0;
@@ -159,3 +160,4 @@ void status_code_to_string(enum HttpStatusCode status, char* buffer) {
         break;
     }
 }
+

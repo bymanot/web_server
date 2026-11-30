@@ -13,7 +13,7 @@ int socket_initialize() {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd == -1) {
         perror("socket");
-    EXIT_ERROR("^");
+        EXIT_ERROR("^");
     }
 
     struct sockaddr_in address;
@@ -95,3 +95,4 @@ int send_data(int fd, char* message, size_t message_size) {
     }
     return 0;
 }
+
