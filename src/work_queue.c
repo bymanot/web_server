@@ -18,7 +18,6 @@ struct TcpRequest work_queue_pop(struct WorkQueue* queue) {
     return request;
 }
 
-// Request by value?
 void work_queue_push(struct WorkQueue* queue, struct TcpRequest request) {
     pthread_mutex_lock(&queue->mutex);
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pthread.h>
+#include <stdatomic.h>
 #include <arpa/inet.h>
 
 #define WORKER_THREAD_COUNT 8
@@ -21,6 +22,17 @@ struct WorkQueue {
     pthread_mutex_t mutex;
     pthread_cond_t not_empty;
     pthread_cond_t not_full;
+};
+
+// How to do logging with this?
+struct WorkerInfo {
+    struct WorkQueue queue;
+    pthread_t *threads;
+    size_t thread_count;
+
+    atomic_ulong tasks_processed;
+    atomic_ulong active_workers;
+    atomic_ulong max_active_workers;
 };
 
 // Decrements work_queue->count and returns the tail of the queue

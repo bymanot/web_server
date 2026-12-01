@@ -15,19 +15,21 @@ void* worker(void*);
 int main() {
     int fd = socket_initialize();
 
-    struct TcpRequest request_buffer[16];
-    struct WorkQueue queue = {
-        .buffer = request_buffer,
-        .capacity = 16,
-        .count = 0,
-        .head = 0,
-        .tail = 0,
-    };
+    struct WorkerInfo info = {0};
 
-    pthread_t thread_pool[WORKER_THREAD_COUNT];
+    struct TcpRequest request_buffer[16];
+
+    info.queue.buffer = request_buffer,
+    info.queue.capacity = 16;
+    info.queue.count = 0;
+    info.queue.head = 0;
+    info.queue.tail = 0;
+
+    pthread_t thread_pool_memory[WORKER_THREAD_COUNT] = {0};
+    info.threads = thread_pool_memory;
 
     for (int i = 0; i < WORKER_THREAD_COUNT; i++) {
-        pthread_create(&thread_pool[i], NULL, worker, (void*)&queue);
+        pthread_create(&(info.threads[i]), NULL, worker, (void*)&info);
     }
 
     for (;;) {
@@ -36,6 +38,7 @@ int main() {
 
         int fd_accept = accept(fd, (struct sockaddr*)&client_address,
                 &client_address_length);
+
         if (fd_accept < 0) {
             perror("accept");
             EXIT_ERROR("^");
@@ -46,28 +49,27 @@ int main() {
             .fd = fd_accept,
         };
 
-        work_queue_push(&queue, request);
-
+        work_queue_push(&info.queue, request);
     }
 
     close(fd);
 }
 
 void* worker(void* arg) {
-    struct WorkQueue* queue = (struct WorkQueue*)arg;
+    struct WorkerInfo* info = (struct WorkerInfo*)arg;
 
     char client_ip_address[16] = {0};
 
     for (;;) {
-        struct TcpRequest tcp_request = work_queue_pop(queue);
-        // Important: Check that the size passed to ntop is expected
+        struct TcpRequest tcp_request = work_queue_pop(&info->queue);
+
         if (inet_ntop(AF_INET, &tcp_request.info.sin_addr, client_ip_address,
-                    sizeof(tcp_request.info)) == NULL) { 
+                    sizeof(client_ip_address)) == NULL) { 
             perror("inet_ntop");
         }
 
-        LOG_MESSAGE("New connection from %s:%d", client_ip_address,
-                ntohs(tcp_request.info.sin_port));
+        LOG_MESSAGE("New connection from %s:%d, fd: %d", client_ip_address,
+                ntohs(tcp_request.info.sin_port), tcp_request.fd);
 
         struct HttpRequest request;
 
