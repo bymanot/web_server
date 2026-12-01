@@ -37,11 +37,12 @@ struct TcpRequest work_queue_pop(struct WorkQueue* queue) {
     }
 
     struct TcpRequest request = queue->buffer[queue->head];
-    queue->head = (queue->tail + 1) % queue->capacity;
+    queue->head = (queue->head + 1) % queue->capacity;
     queue->count--;
 
     pthread_cond_signal(&queue->not_full);
     pthread_mutex_unlock(&queue->mutex);
+
 
     return request;
 }
@@ -65,7 +66,7 @@ void work_queue_push(struct WorkQueue* queue, struct TcpRequest request) {
 void* worker(void* arg) {
     struct WorkQueue* queue = (struct WorkQueue*)arg;
 
-    char client_ip_address[16];
+    char client_ip_address[16] = {0};
 
     for (;;) {
         struct TcpRequest tcp_request = work_queue_pop(queue);
@@ -122,6 +123,10 @@ int main() {
 
         int fd_accept = accept(fd, (struct sockaddr*)&client_address,
                 &client_address_length);
+        if (fd_accept < 0) {
+            perror("accept");
+            EXIT_ERROR("^");
+        }
 
         struct TcpRequest request = {
             .info = client_address,
@@ -129,11 +134,6 @@ int main() {
         };
 
         work_queue_push(&queue, request);
-
-        if (fd_accept < 0) {
-            perror("accept");
-            EXIT_ERROR("^");
-        }
 
     }
 
