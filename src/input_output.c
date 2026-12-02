@@ -80,12 +80,15 @@ int get_file_data(char* dst, size_t size, const char* file_path) {
     return 0;
 }
 
+// If the connection gets closed by the client, SIGPIPE can be issued
+// TODO: Handle that so that the program doesn't crash
 int send_data(int fd, char* message, size_t message_size) {
     size_t total_sent = 0;
 
     while (total_sent < message_size) {
+        // MSG_NOSIGNAL should ignore SIGPIPE
         ssize_t send_return = send(fd, message + total_sent,
-                message_size - total_sent, 0);
+                message_size - total_sent, MSG_NOSIGNAL);
 
         if (send_return < 0) {
             return -1;
