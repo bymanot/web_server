@@ -99,9 +99,13 @@ void* worker(void* arg) {
         LOG_MESSAGE("New connection from %s:%d, fd: %d", client_ip_address,
                 ntohs(tcp_request.info.sin_port), tcp_request.fd);
 
-        struct HttpRequest request;
+        struct HttpRequest request = {0};
 
-        request_deserialize(&request, tcp_request.fd);
+        if (request_deserialize(&request, tcp_request.fd) < 0) {
+            close(request.fd);
+            continue;
+        }
+
         LOG_MESSAGE("Method: %d, Path: %s, Version: %s",
                 request.method, request.path, request.version);
 
