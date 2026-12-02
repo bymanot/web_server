@@ -47,6 +47,11 @@ int request_deserialize(struct HttpRequest* request, int fd_request) {
     char* path         = strtok(NULL, " ");
     char* http_version = strtok(NULL, "\r");
 
+    if (!http_method || !path || !http_version) {
+        LOG_ERROR("Couldn't parse data to tokens");
+        return -1;
+    }
+
     request->method = strcmp(http_method, "GET") == 0 ? METHOD_GET
             : METHOD_UNSUPPORTED;
     if (strlen(path) + 1 > REQUEST_PATH_MAX) {
