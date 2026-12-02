@@ -25,6 +25,12 @@ int main() {
     info.queue.head = 0;
     info.queue.tail = 0;
 
+#ifdef THREAD_DEBUG
+    info.tasks_processed = 0;
+    info.active_workers = 0;
+    info.max_active_workers = 0;
+#endif
+
     pthread_t thread_pool_memory[WORKER_THREAD_COUNT] = {0};
     info.threads = thread_pool_memory;
 
@@ -50,6 +56,9 @@ int main() {
         };
 
         work_queue_push(&info.queue, request);
+#ifdef THREAD_DEBUG
+        printf("%lu\n", info.max_active_workers);
+#endif
     }
 
     close(fd);
@@ -62,6 +71,25 @@ void* worker(void* arg) {
 
     for (;;) {
         struct TcpRequest tcp_request = work_queue_pop(&info->queue);
+
+#ifdef THREAD_DEBUG
+        unsigned long current_active_workers = atomic_fetch_add_explicit(
+                &info->active_workers,
+                1,
+                memory_order_relaxed
+                ) + 1;
+
+        unsigned long prev_max_workers = atomic_load_explicit(&info->max_active_workers,
+                memory_order_relaxed);
+
+        while (current_active_workers > prev_max_workers &&
+                !atomic_compare_exchange_weak_explicit(
+                    &info->max_active_workers, 
+                    &prev_max_workers, 
+                    current_active_workers, 
+                    memory_order_relaxed, 
+                    memory_order_relaxed));
+#endif
 
         if (inet_ntop(AF_INET, &tcp_request.info.sin_addr, client_ip_address,
                     sizeof(client_ip_address)) == NULL) { 
@@ -86,6 +114,9 @@ void* worker(void* arg) {
         http_response_destroy(&response);
 
         close(tcp_request.fd);
+#ifdef THREAD_DEBUG
+        atomic_fetch_sub_explicit(&info->active_workers, 1, memory_order_relaxed);
+#endif
     }
 
     return NULL;

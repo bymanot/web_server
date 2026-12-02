@@ -12,9 +12,8 @@ struct TcpRequest work_queue_pop(struct WorkQueue* queue) {
     queue->count--;
 
     pthread_cond_signal(&queue->not_full);
+
     pthread_mutex_unlock(&queue->mutex);
-
-
     return request;
 }
 
