@@ -17,7 +17,7 @@ int main() {
 
     struct WorkerInfo info = {0};
 
-    struct TcpRequest request_buffer[16];
+    struct TcpRequest request_buffer[32];
 
     info.queue.buffer = request_buffer,
     info.queue.capacity = 16;
@@ -101,21 +101,23 @@ void* worker(void* arg) {
 
         struct HttpRequest request = {0};
 
-        if (request_deserialize(&request, tcp_request.fd) < 0) {
-            close(request.fd);
-            continue;
+        // This means that the request cannot be tokenized
+        // TODO: Think about how this should be properly handled
+        if (request_deserialize(&request, tcp_request.fd) == 0) {
+            LOG_MESSAGE("Method: %d, Path: %s, Version: %s",
+                    request.method, request.path, request.version);
+
+            struct HttpResponse response;
+            if (http_response_create(&response, &request) < 0) {
+                EXIT_ERROR("^");
+            }
+
+            response_serialize_and_send(&response);
+            http_response_destroy(&response);
         }
-
-        LOG_MESSAGE("Method: %d, Path: %s, Version: %s",
-                request.method, request.path, request.version);
-
-        struct HttpResponse response;
-        if (http_response_create(&response, &request) < 0) {
-            EXIT_ERROR("^");
+        else {
+            LOG_ERROR("Request couldn't be deserialized");
         }
-
-        response_serialize_and_send(&response);
-        http_response_destroy(&response);
 
         close(tcp_request.fd);
 #ifdef THREAD_DEBUG
