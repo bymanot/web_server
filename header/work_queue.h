@@ -4,8 +4,8 @@
 #include <stdatomic.h>
 #include <arpa/inet.h>
 
-#define WORKER_THREAD_COUNT 8
-#define THREAD_DEBUG
+#define WORKER_THREAD_COUNT 16
+// #define THREAD_DEBUG
 
 struct TcpRequest {
     struct sockaddr_in info;
