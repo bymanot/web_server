@@ -18,6 +18,12 @@ int socket_initialize() {
         EXIT_ERROR("^");
     }
 
+    int optval = 1;
+    if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval)) < 0) {
+        perror("setsockopt");
+        EXIT_ERROR("^");
+    }
+
     struct sockaddr_in address;
 
     memset(&address, 0, sizeof(address));
