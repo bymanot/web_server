@@ -102,7 +102,6 @@ void* worker(void* arg) {
         struct HttpRequest request = {0};
 
         // This means that the request cannot be tokenized
-        // TODO: Think about how this should be properly handled
         if (request_deserialize(&request, tcp_request.fd) == 0) {
             LOG_MESSAGE("Method: %d, Path: %s, Version: %s",
                     request.method, request.path, request.version);
@@ -115,6 +114,8 @@ void* worker(void* arg) {
             response_serialize_and_send(&response);
             http_response_destroy(&response);
         }
+        // TODO: Think about how this should be properly handled
+        // "Bad request" response?
         else {
             LOG_ERROR("Request couldn't be deserialized");
         }
