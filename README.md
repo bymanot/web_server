@@ -15,7 +15,7 @@
 - Responds to HTTP-requests
 - Custom URL paths can be mapped to HTML files
 - Multithreaded
-- Debug build performance using wrk:
+- Debug build performance using wrk (AMD Ryzen 7 9800X3D):
     - 3244539 requests in 1.00m, 1.31gb read
     - requests/sec: 53984.74
     - transfer/sec: 22.34mb
