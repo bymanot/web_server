@@ -8,6 +8,8 @@
 #include "config.h"
 #include "util.h"
 
+#define CONNECTION_BACKLOG 1024
+
 int socket_initialize() {
     
     int fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -38,8 +40,7 @@ int socket_initialize() {
         EXIT_ERROR("^");
     }
 
-    int backlog = 4;
-    if (listen(fd, backlog) < 0) {
+    if (listen(fd, CONNECTION_BACKLOG) < 0) {
         perror("listen");
         EXIT_ERROR("^");
     }
