@@ -43,9 +43,11 @@ int request_deserialize(struct HttpRequest* request, int fd_request) {
 
     // TODO: Better solution for extracting substrings
     // This modifies the buffer and makes it invalid for later operations
-    char* http_method  = strtok(buffer, " ");
-    char* path         = strtok(NULL, " ");
-    char* http_version = strtok(NULL, "\r");
+    char* saveptr;
+
+    char* http_method  = strtok_r(buffer, " ", &saveptr);
+    char* path         = strtok_r(NULL, " ", &saveptr);
+    char* http_version = strtok_r(NULL, "\r\n", &saveptr);
 
     if (!http_method || !path || !http_version) {
         LOG_ERROR("Couldn't parse data to tokens");
